@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { LOCAL_WRITE_EVENT } from './db'
 import { supabase, supabaseConfigured } from './supabase'
+import { uploadPendingPhotos } from './photos'
 import { runSync } from './sync'
 
 const AFTER_WRITE_MS = 2000
@@ -13,7 +14,9 @@ export function useSync(userId: string | undefined) {
     let timer: ReturnType<typeof setTimeout> | undefined
     const sync = () => {
       if (!navigator.onLine) return
-      runSync(supabase, userId).catch((err) => console.warn('Sincronização falhou; tenta de novo depois.', err))
+      runSync(supabase, userId)
+        .then(() => uploadPendingPhotos(supabase, userId))
+        .catch((err) => console.warn('Sincronização falhou; tenta de novo depois.', err))
     }
     const soon = () => {
       clearTimeout(timer)

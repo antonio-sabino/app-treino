@@ -64,7 +64,7 @@ VITE_SUPABASE_ANON_KEY=xxxx
 ## 5. Primeiro prompt para colar no Claude Code
 
 ```text
-Leia o CLAUDE.md e o PRD em docs/prd/prd-app-treino.md.
+Leia o CLAUDE.md e o PRD em docs/prd/prd-app-dieta.md.
 
 1. Rode bmad-prd em modo Validate sobre o PRD e me mostre só os problemas que bloqueiam o MVP.
 2. Depois, execute o Dia 2 do roteiro (§6.3): esqueleto do PWA com React + Vite + TypeScript + Tailwind

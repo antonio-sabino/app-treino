@@ -2,25 +2,14 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import Dexie from 'dexie'
 import { db, type SyncedTable } from './db'
 
-// Sincronização Dexie ↔ Supabase (FR-8). Toda escrita vai primeiro para o Dexie
+// Sincronização Dexie ↔ Supabase. Toda escrita vai primeiro para o Dexie
 // e entra na fila (outbox); aqui a fila sobe e as mudanças do servidor descem.
 // Enquanto uma linha tem envio pendente, a versão do aparelho vale.
 
 // Ordem de dependência: pais antes dos filhos (chaves estrangeiras)
-export const SYNC_ORDER: SyncedTable[] = [
-  'exercises',
-  'templates',
-  'template_exercises',
-  'rotations',
-  'rotation_items',
-  'sessions',
-  'sets',
-  'cardio_details',
-  'body_logs',
-  'rotation_occurrences',
-]
+export const SYNC_ORDER: SyncedTable[] = ['meal_plans', 'plan_meals', 'recipes', 'meal_logs']
 
-const keyOf = (table: SyncedTable) => (table === 'cardio_details' ? 'session_id' : 'id')
+const keyOf = (_table: SyncedTable) => 'id'
 const PAGE = 500
 // Folga na leitura incremental: cobre relógio do aparelho atrasado em relação ao servidor
 const PULL_OVERLAP_MS = 5 * 60 * 1000
@@ -28,7 +17,7 @@ const PULL_OVERLAP_MS = 5 * 60 * 1000
 type Cursor = Partial<Record<SyncedTable, string>>
 
 function cursorKey(userId: string) {
-  return `tonus-sync:${userId}`
+  return `dieta-sync:${userId}`
 }
 
 function readCursor(userId: string): Cursor {

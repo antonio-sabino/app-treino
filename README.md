@@ -1,8 +1,8 @@
-# app-treino · Tönus
+# Tönus Dieta
 
-App pessoal de acompanhamento de treino: musculação, corrida, yoga e outras modalidades num só calendário, com a Rotação que sempre sabe qual é o próximo treino, Programas gerados por IA importados em um toque, evolução de força e corpo e, depois, plano alimentar e comunidade.
+App pessoal para seguir o Plano alimentar da nutricionista: importa o plano por IA, avisa no horário de cada refeição, mostra trocas e receitas e registra o dia com um toque (feita, pulada, foto do prato).
 
-PWA instalável no iPhone, custo zero (React + Vite + Supabase + Vercel).
+PWA instalável no iPhone, custo zero (React + Vite + Supabase + Vercel). Nasceu do Tönus (app de treino), aproveitando login, sincronização offline e visual.
 
 ## Rodar
 
@@ -15,15 +15,18 @@ npm test       # testes (Vitest)
 
 Variáveis: copie `.env.example` para `.env.local` com a URL e a anon key do Supabase.
 
+## Ligar os Lembretes (uma vez)
+
+1. **SQL Editor do Supabase:** rode `supabase/migrations/0004_dieta.sql`.
+2. **Edge Functions → Deploy a new function → Via Editor:** nome `meal-reminders`, cole o conteúdo de `supabase/functions/meal-reminders/index.ts` e publique. Nos detalhes da função, desligue **Verify JWT** (a função confere o segredo do cron e o token do usuário por conta própria).
+3. **SQL Editor:** rode `supabase/migrations/0005_lembretes_cron.sql` (agenda a função a cada minuto).
+4. **iPhone:** abra o app pela Tela de Início (Safari → Compartilhar → Adicionar à Tela de Início), vá em **Perfil → Ligar Lembretes**, permita as notificações e toque em **Enviar teste**.
+
 ## Documentação
 
 | Documento | O que tem |
 | --- | --- |
-| [docs/prd/prd-app-treino.md](docs/prd/prd-app-treino.md) | PRD: visão, jornadas, glossário, FRs, escopo do MVP de 7 dias, arquitetura |
-| [docs/kickoff-claude-code.md](docs/kickoff-claude-code.md) | Como continuar o projeto no Claude Code (setup do BMAD e primeiro prompt) |
-| [supabase/migrations/0001_init.sql](supabase/migrations/0001_init.sql) | Schema inicial do banco (MVP) com Row Level Security |
+| [docs/prd/prd-app-dieta.md](docs/prd/prd-app-dieta.md) | PRD: visão, jornadas, glossário, requisitos, arquitetura |
+| [supabase/migrations/](supabase/migrations/) | Schema do banco com Row Level Security (0001–0003 são do app de treino e ficam sem uso) |
+| [supabase/functions/meal-reminders/](supabase/functions/meal-reminders/) | Edge Function dos Lembretes |
 | [CLAUDE.md](CLAUDE.md) | Contexto e regras para agentes de IA que trabalham neste repositório |
-
-## Status
-
-MVP em construção: 19/10 a 25/10/2026. O roteiro dia a dia está no §6.3 do PRD.

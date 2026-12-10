@@ -59,20 +59,20 @@ export default function Login({
 
       <section className="mt-5 rounded-lg bg-inverse p-5 text-on-inverse">
         <p className="font-display text-6xl font-extrabold uppercase leading-[0.9]">
-          Seu treino de hoje, <span className="text-lime">sempre pronto.</span>
+          Sua dieta, <span className="text-lime">na hora certa.</span>
         </p>
         <ul className="mt-6 space-y-2.5 text-sm">
           <li className="flex items-center gap-3">
             <span className="h-4 w-4 shrink-0 rounded-sm bg-lime" />
-            Rotação que sabe qual é o próximo treino
+            Lembrete no horário de cada refeição
           </li>
           <li className="flex items-center gap-3">
             <span className="h-4 w-4 shrink-0 rounded-sm bg-lilac" />
-            Programas gerados por IA, importados prontos
+            O plano da nutricionista importado em um minuto
           </li>
           <li className="flex items-center gap-3">
             <span className="h-4 w-4 shrink-0 rounded-sm border-2 border-on-inverse" />
-            Força e corpo na mesma linha do tempo
+            Trocas, receitas e foto do prato num só lugar
           </li>
         </ul>
       </section>

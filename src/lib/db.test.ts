@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it } from 'vitest'
-import { TonusDB, db, saveLocal } from './db'
+import { DietDB, db, saveLocal } from './db'
 
 afterEach(async () => {
   await db.delete()
@@ -8,43 +8,34 @@ afterEach(async () => {
 })
 
 describe('Dexie local', () => {
-  it('abre com todas as tabelas do MVP', async () => {
-    const local = new TonusDB('teste-tabelas')
+  it('abre com as tabelas do app de dieta', async () => {
+    const local = new DietDB('teste-tabelas')
     await local.open()
-    expect(local.tables.map((t) => t.name).sort()).toEqual([
-      'body_logs',
-      'cardio_details',
-      'exercises',
-      'outbox',
-      'rotation_items',
-      'rotation_occurrences',
-      'rotations',
-      'sessions',
-      'sets',
-      'template_exercises',
-      'templates',
-    ])
+    expect(local.tables.map((t) => t.name).sort()).toEqual(['meal_logs', 'meal_plans', 'outbox', 'photos', 'plan_meals', 'recipes'])
     await local.delete()
   })
 
-  it('saveLocal grava a linha e a coloca na fila de sincronização', async () => {
+  it('saveLocal grava o Registro e o coloca na fila de sincronização', async () => {
     const id = crypto.randomUUID()
-    await saveLocal('sessions', {
+    await saveLocal('meal_logs', {
       id,
       owner_id: 'u1',
-      rotation_item_id: null,
-      template_id: null,
-      modality: 'strength',
-      started_at: '2026-10-20T10:00:00.000Z',
-      ended_at: null,
-      effort: null,
+      plan_meal_id: 'm1',
+      logged_on: '2026-12-07',
+      status: 'done',
+      option_index: 0,
+      swaps: [],
+      kcal: 450,
+      photo_path: null,
       notes: null,
+      logged_at: '2026-12-07T10:00:00.000Z',
+      deleted_at: null,
     })
-    const saved = await db.sessions.get(id)
-    expect(saved?.started_at).toBe('2026-10-20T10:00:00.000Z')
+    const saved = await db.meal_logs.get(id)
+    expect(saved?.kcal).toBe(450)
     expect(saved?.updated_at).toBeTruthy()
     const queued = await db.outbox.toArray()
     expect(queued).toHaveLength(1)
-    expect(queued[0]).toMatchObject({ table: 'sessions', row_id: id })
+    expect(queued[0]).toMatchObject({ table: 'meal_logs', row_id: id })
   })
 })

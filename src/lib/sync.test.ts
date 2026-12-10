@@ -45,10 +45,15 @@ function fakeSupabase(rejectIds: string[] = []) {
 const exercise = (id: string, name: string) => ({
   id,
   owner_id: 'u1',
+  plan_id: null,
   name,
-  muscle_group: 'costas',
-  equipment: null,
-  default_rest_seconds: 90,
+  servings: 1,
+  kcal: 300,
+  prep_minutes: 10,
+  ingredients: ['1 ovo'],
+  steps: ['Misture.'],
+  meal_hint: null,
+  notes: null,
   deleted_at: null,
 })
 
@@ -60,36 +65,36 @@ afterEach(async () => {
 describe('sincronização', () => {
   it('envia a fila para o Supabase e esvazia a fila', async () => {
     const { client, tables } = fakeSupabase()
-    await saveLocal('exercises', exercise('e1', 'Remada unilateral'))
+    await saveLocal('recipes', exercise('e1', 'Panqueca de banana'))
     const res = await pushOutbox(client)
     expect(res).toEqual({ pushed: 1, failed: 0 })
-    expect(tables('exercises').get('e1')?.name).toBe('Remada unilateral')
+    expect(tables('recipes').get('e1')?.name).toBe('Panqueca de banana')
     expect(await db.outbox.count()).toBe(0)
   })
 
   it('uma linha recusada fica na fila sem travar as outras', async () => {
     const { client, tables } = fakeSupabase(['ruim'])
-    await saveLocal('exercises', exercise('boa', 'Puxada'))
-    await saveLocal('exercises', exercise('ruim', 'Quebrada'))
+    await saveLocal('recipes', exercise('boa', 'Omelete'))
+    await saveLocal('recipes', exercise('ruim', 'Crepioca'))
     const res = await pushOutbox(client)
     expect(res.failed).toBe(1)
-    expect(tables('exercises').has('boa')).toBe(true)
+    expect(tables('recipes').has('boa')).toBe(true)
     expect((await db.outbox.toArray()).map((e) => e.row_id)).toEqual(['ruim'])
   })
 
-  it('puxa o catálogo do servidor para o aparelho', async () => {
+  it('puxa as receitas do servidor para o aparelho', async () => {
     const { client, tables } = fakeSupabase()
-    tables('exercises').set('g1', { ...exercise('g1', 'Supino reto'), owner_id: null, updated_at: '2026-10-19T00:00:00Z' })
+    tables('recipes').set('g1', { ...exercise('g1', 'Salada de grão-de-bico'), updated_at: '2026-10-19T00:00:00Z' })
     const pulled = await pullChanges(client, 'u1')
     expect(pulled).toBe(1)
-    expect((await db.exercises.get('g1'))?.name).toBe('Supino reto')
+    expect((await db.recipes.get('g1'))?.name).toBe('Salada de grão-de-bico')
   })
 
   it('não sobrescreve uma edição local que ainda não subiu', async () => {
     const { client, tables } = fakeSupabase()
-    await saveLocal('exercises', exercise('e1', 'Nome novo no aparelho'))
-    tables('exercises').set('e1', { ...exercise('e1', 'Nome velho no servidor'), updated_at: '2026-10-19T00:00:00Z' })
+    await saveLocal('recipes', exercise('e1', 'Nome novo no aparelho'))
+    tables('recipes').set('e1', { ...exercise('e1', 'Nome velho no servidor'), updated_at: '2026-10-19T00:00:00Z' })
     await pullChanges(client, 'u1')
-    expect((await db.exercises.get('e1'))?.name).toBe('Nome novo no aparelho')
+    expect((await db.recipes.get('e1'))?.name).toBe('Nome novo no aparelho')
   })
 })

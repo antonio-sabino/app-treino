@@ -11,9 +11,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Tönus',
+        name: 'Tönus Dieta',
         short_name: 'Tönus',
-        description: 'Treino, Rotação e evolução num só lugar.',
+        description: 'Seu Plano alimentar com lembretes no horário de cada refeição.',
         lang: 'pt-BR',
         start_url: '/',
         scope: '/',
@@ -28,7 +28,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // App inteiro em cache: abre sem internet na academia (FR-8)
+        // App inteiro em cache: abre sem internet
+        // Lembretes: tratamento do push e do toque na notificação
+        importScripts: ['push-sw.js'],
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2'],
         navigateFallback: '/index.html',

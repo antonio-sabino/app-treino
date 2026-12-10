@@ -20,21 +20,22 @@ const tabs = [
     ),
   },
   {
-    to: '/treinar',
-    label: 'Treinar',
+    to: '/plano',
+    label: 'Plano',
     icon: (
       <svg viewBox="0 0 24 24" className="h-6 w-6" {...stroke}>
-        <path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11" />
+        <path d="M6 3.5h12v17H6z" />
+        <path d="M9 8h6M9 12h6M9 16h3" />
       </svg>
     ),
   },
   {
-    to: '/evolucao',
-    label: 'Evolução',
+    to: '/receitas',
+    label: 'Receitas',
     icon: (
       <svg viewBox="0 0 24 24" className="h-6 w-6" {...stroke}>
-        <path d="M3.5 18.5 9 13l4 3.5 7.5-8.5" />
-        <path d="M15.5 8h5v5" />
+        <path d="M3.5 12h17c0 4.4-3.6 8-8 8h-1c-4.4 0-8-3.6-8-8Z" />
+        <path d="M9 9c0-2 1.5-2.5 1.5-4.5M13.5 9c0-2 1.5-2.5 1.5-4.5" />
       </svg>
     ),
   },

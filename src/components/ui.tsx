@@ -1,5 +1,4 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
-import type { Modality } from '../lib/db'
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react'
 
 // Componentes base do Tönus. Cores sempre pelos tokens de src/index.css,
 // para o tema escuro funcionar sem mudar os componentes.
@@ -79,7 +78,7 @@ export function SectionHeader({ title, action }: { title: string; action?: React
   )
 }
 
-// Número grande com legenda (Duração, Volume, reps)
+// Número grande com legenda (kcal, refeições)
 export function Stat({ label, value, unit, className = '' }: { label: string; value: string; unit?: string; className?: string }) {
   return (
     <div className={className}>
@@ -92,20 +91,45 @@ export function Stat({ label, value, unit, className = '' }: { label: string; va
   )
 }
 
-// Cor de cada Modalidade: musculação lima, cardio lilás, yoga e outras em tinta
-export const modalityStyle: Record<Modality, { label: string; className: string }> = {
-  strength: { label: 'Musculação', className: 'bg-lime text-on-lime' },
-  run: { label: 'Corrida', className: 'bg-lilac text-on-lilac' },
-  ride: { label: 'Ciclismo', className: 'bg-lilac text-on-lilac' },
-  yoga: { label: 'Yoga', className: 'bg-inverse text-on-inverse ring-1 ring-inset ring-white/40' },
-  other: { label: 'Outra', className: 'bg-surface-2 text-ink' },
+// Etiqueta curta de status (Feita, Pulada, Atrasada)
+type TagTone = 'lime' | 'lilac' | 'ink' | 'muted' | 'danger'
+
+const tagTone: Record<TagTone, string> = {
+  lime: 'bg-lime text-on-lime',
+  lilac: 'bg-lilac text-on-lilac',
+  ink: 'bg-inverse text-on-inverse',
+  muted: 'bg-surface-2 text-muted',
+  danger: 'border border-danger text-danger',
 }
 
-export function ModalityTag({ modality, className = '' }: { modality: Modality; className?: string }) {
-  const style = modalityStyle[modality]
+export function Tag({ tone = 'muted', className = '', children }: { tone?: TagTone; className?: string; children: ReactNode }) {
   return (
-    <span className={`inline-flex h-6 items-center rounded-sm px-2 text-xs font-bold uppercase tracking-wider ${style.className} ${className}`}>
-      {style.label}
+    <span className={`inline-flex h-6 shrink-0 items-center rounded-sm px-2 text-xs font-bold uppercase tracking-wider ${tagTone[tone]} ${className}`}>
+      {children}
     </span>
+  )
+}
+
+export function Textarea({ className = '', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea
+      className={`w-full rounded-md border border-line bg-surface p-3 font-mono text-xs text-ink outline-none placeholder:text-muted focus:border-ink focus:ring-2 focus:ring-lime ${className}`}
+      {...props}
+    />
+  )
+}
+
+// Interruptor liga/desliga
+export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative h-7 w-12 shrink-0 rounded-sm transition ${checked ? 'bg-lime' : 'bg-surface-2 ring-1 ring-inset ring-line'}`}
+    >
+      <span className={`absolute top-1 h-5 w-5 rounded-sm transition-all ${checked ? 'left-6 bg-inverse' : 'left-1 bg-muted'}`} />
+    </button>
   )
 }
